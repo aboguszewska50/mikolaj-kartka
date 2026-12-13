@@ -82,8 +82,8 @@ ax.add_patch(blush_right)
 
 # 4. Broda
 beard_center = patches.Circle((0, 0.6), radius=1.1, color=beard_color, zorder=3)
-beard_l = patches.Circle((-0.6, 0.8, radius=0.8, color=beard_color, zorder=3)
-beard_r = patches.Circle((0.6, 0.8, radius=0.8, color=beard_color, zorder=3)
+beard_l = patches.Circle((-0.6, 0.8), radius=0.8, color=beard_color, zorder=3)
+beard_r = patches.Circle((0.6, 0.8), radius=0.8, color=beard_color, zorder=3)
 ax.add_patch(beard_center)
 ax.add_patch(beard_l)
 ax.add_patch(beard_r)
