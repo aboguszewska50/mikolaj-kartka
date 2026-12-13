@@ -55,8 +55,8 @@ ax.add_patch(button1)
 ax.add_patch(button2)
 
 # 2. Buty
-boot_left = patches.Ellipse((-1.2, -4.8, width=1.2), height=0.6, color='#2c3e50', zorder=1)
-boot_right = patches.Ellipse((1.2, -4.8, width=1.2), height=0.6, color='#2c3e50', zorder=1)
+boot_left = patches.Ellipse((-1.2, -4.8), width=1.2, height=0.6, color='#2c3e50', zorder=1)
+boot_right = patches.Ellipse((1.2, -4.8), width=1.2, height=0.6, color='#2c3e50', zorder=1)
 ax.add_patch(boot_left)
 ax.add_patch(boot_right)
 
