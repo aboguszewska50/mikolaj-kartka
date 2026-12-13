@@ -28,7 +28,7 @@ ax.add_patch(bg)
 
 # Śnieg (statyczny lub animowany)
 shift = (int(time.time() * 8) % 100) if animate else 0
-rng = np.random.default_rng(seed)
+rng = np.rahdom.default_rng(seed)
 snow_x = rng.uniform(3, 97, snow_count)
 snow_y = (rng.uniform(15, 95, snow_count) - shift) % 100
 snow_s = rng.uniform(4, 28, snow_count)
