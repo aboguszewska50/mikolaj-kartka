@@ -62,7 +62,7 @@ ax.add_patch(patches.Rectangle((53, 14), 7, 13, facecolor="#e03c31", zorder=3))
 
 ax.add_patch(patches.FancyBboxPatch(
     (37, 67.5, 20, 6,
-    boxstyle="round,pad=0.3,rounding_size=2",
+    boxstyle="round,pad=0.3,rounding_size=1.8",
     facecolor="#22252a", zorder=4
 ))
 ax.add_patch(patches.FancyBboxPatch(
