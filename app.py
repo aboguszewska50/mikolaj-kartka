@@ -1,146 +1,136 @@
-import time
-import numpy as np
+import streamlit as st
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
-import streamlit as st
 
-st.set_page_config(page_title="Świąteczna kartka", page_icon="🎄")
+st.set_page_config(page_title="Generator Świętego Mikołaja", page_icon="🎅")
 
-# Kontrolki interaktywne
-bg_color = st.sidebar.selectbox(
-    "Kolor tła",
-    ["#2c3b57", "#122657", "#5c1118", "#0f3d2e", "#1b1b2f"],
-)
-text_color = st.sidebar.color_picker("Kolor napisu", "#f2c929")
-greeting = st.sidebar.text_input("Napis na kartce", "Wesołych Świąt!")
-snow_count = st.sidebar.slider("Liczba śnieżynek", 10, 120, 45)
-seed = st.sidebar.slider("Układ śniegu", 0, 99, 42)
-animate = st.sidebar.checkbox("Animuj spadający śnieg")
+st.title("🎅 Interaktywny Święty Mikołaj")
+st.write("Dostosuj wygląd Mikołaja za pomocą panelu bocznego!")
 
-fig, ax = plt.subplots(figsize=(6, 6), dpi=150)
-ax.set_xlim(0, 100)
-ax.set_ylim(0, 100)
-ax.set_aspect("equal")
-ax.axis("off")
+# Panel boczny - opcje personalizacji
+st.sidebar.header("Ustawienia Wyglądu")
 
-bg = patches.Rectangle((0, 0), 100, 100, facecolor=bg_color, edgecolor="none")
-ax.add_patch(bg)
+# Kolor czapki i płaszcza
+hat_color = st.sidebar.color_picker("Kolor czapki i płaszcza", "#c0392b")
 
-# Śnieg (statyczny lub animowany)
-shift = (int(time.time() * 8) % 100) if animate else 0
-rng = np.rahdom.default_rng(seed)
-snow_x = rng.uniform(3, 97, snow_count)
-snow_y = (rng.uniform(15, 95, snow_count) - shift) % 100
-snow_s = rng.uniform(4, 28, snow_count)
-ax.scatter(
-    snow_x, snow_y, s=snow_s,
-    color="white", alpha=0.85, edgecolors="none", zorder=1
-)
+# Kolor brody
+beard_color = st.sidebar.color_picker("Kolor brody i pompona", "#ffffff")
 
-# Worek i prezenty
-sack = patches.Ellipse((71, 36), width=36, height=44, angle=-12, facecolor="#9c6336", zorder=2)
-ax.add_patch(sack)
+# Dodatkowe opcje
+show_snow = st.sidebar.checkbox("Pokaż śnieg", value=True)
+sky_color = st.sidebar.selectbox("Kolor nieba", ["Nocny granat", "Ciemny fiolet", "Głęboka czerń"], index=0)
 
-sack_top = patches.FancyBboxPatch(
-    (67, 54), 14, 6,
-    boxstyle="round,pad=0.5,rounding_size=1.5",
-    facecolor="#7c4d28", edgecolor="none", zorder=3
-)
-ax.add_patch(sack_top)
+sky_colors_map = {
+    "Nocny granat": "#1a2a6c",
+    "Ciemny fiolet": "#2c003e",
+    "Głęboka czerń": "#0f0f0f"
+}
+selected_sky = sky_colors_map[sky_color]
 
-gift_red = patches.Rectangle((71, 4), 11, 10, facecolor="#e03c31", zorder=3)
-ax.add_patch(gift_red)
-ax.add_patch(patches.Rectangle((75.8, 4), 1.4, 10, facecolor="#f2c929", zorder=4))
-ax.add_patch(patches.Rectangle((71, 8.3), 11, 1.4, facecolor="#f2c929", zorder=4))
+# Tworzenie rysunku matplotlib
+fig, ax = plt.subplots(figsize=(8, 10))
 
-gift_yellow = patches.Rectangle((83, 4), 9, 8, facecolor="#f2c929", zorder=3)
-ax.add_patch(gift_yellow)
-ax.add_patch(patches.Rectangle((87, 4), 1.2, 8, facecolor="#e03c31", zorder=4))
+# Tło
+ax.set_facecolor(selected_sky)
+fig.patch.set_facecolor(selected_sky)
 
-ax.add_patch(patches.Rectangle((40, 14), 7, 13, facecolor="#e03c31", zorder=4))
-ax.add_patch(patches.Rectangle((53, 14), 7, 13, facecolor="#e03c31", zorder=3))
+# 1. Brzuch/Ciało
+body = patches.Circle((0, -2), radius=3, color=hat_color, zorder=1)
+ax.add_patch(body)
 
-ax.add_patch(patches.FancyBboxPatch(
-    (37, 67.5, 20, 6,
-    boxstyle="round,pad=0.3,rounding_size=1.8",
-    facecolor="#22252a", zorder=4
-))
-ax.add_patch(patches.FancyBboxPatch(
-    (48.5, 20), 3, 26,
-    facecolor="#f7f7f7", zorder=5
-))
+# Pas
+belt = patches.Rectangle((-2.6, -2.3), 5.2, 0.6, color='black', zorder=2)
+ax.add_patch(belt)
 
-# Płaszcz i Mikołaj
-coat = patches.Polygon(
-    [[34, 25], [66, 25], [61, 54], [39, 54]],
-    closed=True, facecolor="#e03c31", zorder=4
-)
-ax.add_patch(coat)
+# Klamra pasa
+buckle_outer = patches.Rectangle((-0.5, -2.4), 1.0, 0.8, color='#f1c40f', zorder=3)
+buckle_inner = patches.Rectangle((-0.25, -2.25), 0.5, 0.5, color=selected_sky, zorder=4)
+ax.add_patch(buckle_outer)
+ax.add_patch(buckle_inner)
 
-ax.add_patch(patches.Rectangle((33.5, 24), 33, 4, facecolor="#f7f7f7", zorder=5))
-ax.add_patch(patches.Rectangle((48.5, 20), 3, 26, facecolor="#f7f7f7", zorder=5))
-ax.add_patch(patches.Rectangle((37.5, 32), 25, 4.5, facecolor="#22252a", zorder=6))
-ax.add_patch(patches.Rectangle((47.2, 38.2), 5.6, 5.1, fill=False, edgecolor="#f2c929", linewidth=2, zorder=7))
+# Guziki
+button1 = patches.Circle((0, -0.5), radius=0.15, color='black', zorder=2)
+button2 = patches.Circle((0, -1.2), radius=0.15, color='black', zorder=2)
+ax.add_patch(button1)
+ax.add_patch(button2)
 
-for gy in [40, 44, 48]:
-    ax.add_patch(patches.Circle((50, gy), radius=1.1, facecolor="#22252a", zorder=6))
+# 2. Buty
+boot_left = patches.Ellipse((-1.2, -4.😎, width=1.2, height=0.6, color='#2c3e50', zorder=1)
+boot_right = patches.Ellipse((1.2, -4.😎, width=1.2, height=0.6, color='#2c3e50', zorder=1)
+ax.add_patch(boot_left)
+ax.add_patch(boot_right)
 
-ax.add_patch(patches.Polygon(
-    [[39, 52], [32, 47], [34, 42], [40, 46]],
-    closed=True, facecolor="#e03c31", zorder=4
-))
-ax.add_patch(patches.Circle((32, 43.5), radius=3.5, facecolor="#22252a", zorder=5))
+# 3. Twarz
+face = patches.Circle((0, 1.5), radius=1.2, color='#fedfcd', zorder=2)
+ax.add_patch(face)
 
-ax.add_patch(patches.Polygon(
-    [[61, 52], [69, 56], [71, 51], [60, 46]],
-    closed=True, facecolor="#e03c31", zorder=4
-))
-ax.add_patch(patches.Circle((71.5, 53), radius=3.5, facecolor="#22252a", zorder=5))
+# Oczy
+eye_left = patches.Circle((-0.4, 1.7), radius=0.1, color='black', zorder=5)
+eye_right = patches.Circle((0.4, 1.7), radius=0.1, color='black', zorder=5)
+ax.add_patch(eye_left)
+ax.add_patch(eye_right)
 
-ax.add_patch(patches.Circle((50, 62), radius=9.5, facecolor="#f5c39b", zorder=6))
+# Nos
+nose = patches.Circle((0, 1.4), radius=0.15, color='#e74c3c', zorder=5)
+ax.add_patch(nose)
 
-beard = patches.Polygon(
-    [[38, 62], [62, 62], [63, 52], [56, 45], [44, 45], [37, 52]],
-    closed=True, facecolor="#f7f7f7", zorder=7
-)
-ax.add_patch(beard)
+# Rumieńce
+blush_left = patches.Circle((-0.7, 1.3), radius=0.18, color='#ff7675', alpha=0.6, zorder=4)
+blush_right = patches.Circle((0.7, 1.3), radius=0.18, color='#ff7675', alpha=0.6, zorder=4)
+ax.add_patch(blush_left)
+ax.add_patch(blush_right)
 
-ax.add_patch(patches.Circle((50, 48), radius=8.5, facecolor="#f7f7f7", zorder=7))
-ax.add_patch(patches.Circle((41, 55), radius=5.5, facecolor="#f7f7f7", zorder=7))
-ax.add_patch(patches.Circle((59, 55), radius=5.5, facecolor="#f7f7f7", zorder=7))
+# 4. Broda
+beard_center = patches.Circle((0, 0.6), radius=1.1, color=beard_color, zorder=3)
+beard_l = patches.Circle((-0.6, 0.😎, radius=0.8, color=beard_color, zorder=3)
+beard_r = patches.Circle((0.6, 0.😎, radius=0.8, color=beard_color, zorder=3)
+ax.add_patch(beard_center)
+ax.add_patch(beard_l)
+ax.add_patch(beard_r)
 
-ax.add_patch(patches.Circle((46.5, 63), radius=1.2, facecolor="#22252a", zorder=8))
-ax.add_patch(patches.Circle((53.5, 63), radius=1.2, facecolor="#22252a", zorder=8))
-ax.add_patch(patches.Circle((50, 60.5), radius=1.6, facecolor="#e5a373", zorder=8))
+# Wąsy
+moustache_l = patches.Ellipse((-0.3, 1.15), width=0.8, height=0.3, angle=-10, color='#f5f6fa', zorder=5)
+moustache_r = patches.Ellipse((0.3, 1.15), width=0.8, height=0.3, angle=10, color='#f5f6fa', zorder=5)
+ax.add_patch(moustache_l)
+ax.add_patch(moustache_r)
 
-smile = patches.Arc((50, 58.2), width=5, height=3, angle=0, theta1=190, theta2=350, color="#22252a", linewidth=1.5, zorder=8)
-ax.add_patch(smile)
+# 5. Czapka
+hat_trim = patches.Ellipse((0, 2.5), width=2.4, height=0.5, color=beard_color, zorder=4)
+ax.add_patch(hat_trim)
 
-ax.add_patch(patches.Polygon(
-    [[38, 69], [62, 69], [52, 85], [52, 85]],
-    closed=True, facecolor="#e03c31", zorder=8
-))
-ax.add_patch(patches.FancyBboxPatch(
-    (37, 67.5), 26, 4,
-    boxstyle="round,pad=0.3,rounding_size=1.8",
-    facecolor="#f7f7f7", zorder=9
-))
-ax.add_patch(patches.Circle((52, 85.5), radius=3.8, facecolor="#f7f7f7", zorder=9))
+# Trójkąt czapki
+hat = patches.Polygon([[-1.1, 2.5], [1.1, 2.5], [0, 4.3]], color=hat_color, zorder=3)
+ax.add_patch(hat)
 
-# Napis
-ax.text(
-    50, 92, greeting,
-    color=text_color, fontsize=18, fontweight="bold",
-    ha="center", va="center", family="DejaVu Sans", zorder=30
-)
+# Pompon
+pompon = patches.Circle((0, 4.4), radius=0.25, color=beard_color, zorder=4)
+ax.add_patch(pompon)
 
-plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
+# Ręce i rękawiczki
+arm_left = patches.Ellipse((-2.5, -1.0), width=1.2, height=0.6, angle=30, color=hat_color, zorder=2)
+arm_right = patches.Ellipse((2.5, -1.0), width=1.2, height=0.6, angle=-30, color=hat_color, zorder=2)
+glove_left = patches.Circle((-2.9, -0.7), radius=0.3, color=beard_color, zorder=3)
+glove_right = patches.Circle((2.9, -0.7), radius=0.3, color=beard_color, zorder=3)
+ax.add_patch(arm_left)
+ax.add_patch(arm_right)
+ax.add_patch(glove_left)
+ax.add_patch(glove_right)
+
+# Opcjonalny śnieg
+if show_snow:
+    snowflakes = [
+        (-3, 3, 0.08), (3, 2, 0.06), (-2.5, -3, 0.07),
+        (2.8, -4, 0.05), (1, 4, 0.07), (-1, -1, 0.06),
+        (4, -1, 0.08), (-4, 1, 0.05)
+    ]
+    for x, y, r in snowflakes:
+        ax.add_patch(patches.Circle((x, y), radius=r, color='white', alpha=0.8))
+
+# Konfiguracja osi
+ax.set_xlim(-5, 5)
+ax.set_ylim(-6, 6)
+ax.set_aspect('equal')
+plt.axis('off')
+
+# Wyświetlenie wykresu w Streamlit
 st.pyplot(fig)
-plt.close(fig)
-
-if st.button("Świąteczny efekt"):
-    st.snow()
-
-if animate:
-    time.sleep(0.2)
-    st.rerun()
