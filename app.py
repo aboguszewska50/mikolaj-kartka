@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
-
+import streamlit as st
 fig, ax = plt.subplots(figsize=(6, 6), dpi=150)
 ax.set_xlim(0, 100)
 ax.set_ylim(0, 100)
@@ -88,4 +88,4 @@ ax.text(
 )
 
 plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
-plt.show()
+st.pyplot(fig)
